@@ -117,22 +117,64 @@ void printPath(pair<int,int> exitcell,
 // STUDENTS IMPLEMENT DFS HERE
 // Add arguments, return type, and logic
 // ----------------------------------------------------------
-// bool dfs(……) {
-//     // Your code here
-// }
+
+bool dfs(
+    int ent_r, int ent_c,
+    const vector<vector<int>>& maze,
+    vector<vector<bool>>& visited,
+    vector<vector<int>>& parent_r,
+    vector<vector<int>>& parent_c,
+    int exit_r, int exit_c) {
+
+    int rows = maze.size();
+    int columns = maze[0].size();
+
+    // bounds
+    if (ent_r < 0 || ent_c < 0 || ent_r >= rows || ent_c >= columns) return false;
+
+    // wall
+    if (maze[ent_r][ent_c] == 1) return false;
+
+    // already visited
+    if (visited[ent_r][ent_c]) return false;
+
+    visited[ent_r][ent_c] = true;
+
+    // reached exit
+    if (ent_r == exit_r && ent_c == exit_c) return true;
+
+    for (int k = 0; k < 4; k++) {
+        int new_r = ent_r + dr[k];
+        int new_c = ent_c + dc[k];
+
+        if (new_r < 0 || new_c < 0 || new_r >= rows || new_c >= columns) continue;
+        if (maze[new_r][new_c] == 1) continue;
+        if (visited[new_r][new_c]) continue;
+
+        parent_r[new_r][new_c] = ent_r;
+        parent_c[new_r][new_c] = ent_c;
+
+
+        if (dfs(new_r, new_c, maze, visited, parent_r, parent_c, exit_r, exit_c)) {
+            return true;
+        }
+
+    }
+    return false;
+}
 
 
 // ----------------------------------------------------------
 // MAIN PROGRAM (students add DFS calls and logic)
 // ----------------------------------------------------------
 int main() {
-    int N, M;
+    int rows, columns;
 
-    cout << "Enter maze dimensions N M: ";
-    cin >> N >> M;
+    cout << "Enter maze dimensions row columns: ";
+    cin >> rows >> columns;
 
-    vector<vector<int>> maze(N, vector<int>(M));
-    generateMaze(maze, N, M);
+    vector<vector<int>> maze(rows, vector<int>(columns));
+    generateMaze(maze, rows, columns);
 
     // Pick entrance and exit
     pair<int,int> entrance = chooseBoundaryCell(maze);
@@ -151,25 +193,27 @@ int main() {
     printMaze(maze, ent_r, ent_c, exit_r, exit_c);
 
     // Students must use these
-    vector<vector<bool>> visited(N, vector<bool>(M, false));
-    vector<vector<int>> parent_r(N, vector<int>(M, -1));
-    vector<vector<int>> parent_c(N, vector<int>(M, -1));
+    vector<vector<bool>> visited(rows, vector<bool>(columns, false));
+    vector<vector<int>> parent_r(rows, vector<int>(columns, -1));
+    vector<vector<int>> parent_c(rows, vector<int>(columns, -1));
 
     // ------------------------------------------------------
     // STUDENT WORK:
     // Call your DFS, track visited, and fill parent_r and parent_c
     // ------------------------------------------------------
-    // bool found = dfs(ent_r, ent_c, maze, visited, parent_r, parent_c, exit_r, exit_c);
+
+    bool found = dfs(ent_r, ent_c, maze, visited, parent_r, parent_c, exit_r, exit_c);
 
     // ------------------------------------------------------
     // STUDENT WORK:
     // If found, print the path
     // ------------------------------------------------------
-    // if (found) {
-    //     printPath(exitcell, parent_r, parent_c, ent_r, ent_c);
-    // } else {
-    //     cout << "\nNo path exists.\n";
-    // }
+
+    if (found) {
+        printPath(exitcell, parent_r, parent_c, ent_r, ent_c);
+    } else {
+        cout << "\nNo path exists.\n";
+    }
 
     return 0;
 }
